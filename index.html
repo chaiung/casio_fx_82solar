@@ -1,0 +1,1459 @@
+<!-- ... existing code ... -->
+    <title>CASIO fx-82 SOLAR II 科學計算機模擬器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* 自定義復古計算機質感與字體 */
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #1a1d24;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 擬真七段顯示器字體 */
+        .lcd-font {
+            font-family: 'Share Tech Mono', monospace;
+            letter-spacing: 0.5px;
+        }
+
+        /* 白色外框機殼 (fx-82 SOLAR II 標誌性白邊) */
+        .calc-shell {
+            background: linear-gradient(145deg, #f3f4f6, #d1d5db);
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.75),
+                inset 0 2px 2px rgba(255, 255, 255, 0.9),
+                inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+            border: 1px solid #9ca3af;
+            padding: 10px 10px 18px 10px;
+            border-radius: 22px;
+        }
+
+        /* 內部深炭灰織紋面板 */
+        .calc-faceplate {
+            background-color: #262524;
+            background-image: 
+                radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0),
+                radial-gradient(rgba(0, 0, 0, 0.25) 1px, transparent 0);
+            background-size: 6px 6px;
+            background-position: 0 0, 3px 3px;
+            border-radius: 14px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
+            border: 1px solid #171615;
+        }
+
+        /* 太陽能電池板 (頂部寬幅設計) */
+        .solar-panel {
+            background: repeating-linear-gradient(
+                90deg,
+                #22140e,
+                #22140e 38px,
+                #3d2419 38px,
+                #3d2419 40px
+            );
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.12);
+            border: 1.5px solid #141312;
+        }
+
+        /* 經典灰綠色高對比 LCD 液晶螢幕 */
+        .lcd-screen {
+            background-color: #c5cbbd;
+            box-shadow: 
+                inset 0 3px 6px rgba(0, 0, 0, 0.45),
+                inset 0 0 2px rgba(0, 0, 0, 0.3),
+                0 0 0 2px #141312,
+                0 1px 0 rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            color: #141713;
+        }
+
+        /* 液晶螢幕指示燈小字 */
+        .lcd-indicator {
+            font-size: 0.62rem;
+            font-weight: 800;
+            line-height: 1;
+            transition: opacity 0.1s;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* 按鍵通用立體效果 (深炭黑按鍵) */
+        .calc-btn {
+            position: relative;
+            border-radius: 5px;
+            font-weight: 500;
+            transition: all 0.05s ease;
+            background: linear-gradient(180deg, #343332 0%, #232221 100%);
+            color: #f3f4f6;
+            box-shadow: 
+                0 2.5px 0 #0f0e0e,
+                0 3.5px 4px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.18);
+            border: 1px solid #181716;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .calc-btn:active, .calc-btn.pressed {
+            transform: translateY(2px);
+            box-shadow: 
+                0 0.5px 0 #0f0e0e,
+                0 1px 2px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        /* 上半部科學功能鍵 (6列) */
+        .btn-sci {
+            font-size: 0.78rem;
+            height: 27px;
+        }
+
+        /* 下半部數字與運算鍵 (5列) */
+        .btn-main {
+            font-size: 1.05rem;
+            height: 33px;
+        }
+
+        /* 標誌性寶藍色 C 與 AC 鍵 */
+        .btn-blue {
+            background: linear-gradient(180deg, #2b54b8 0%, #1d3b8a 100%);
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-weight: 700;
+            height: 33px;
+            box-shadow: 
+                0 2.5px 0 #0f2052,
+                0 3.5px 4px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.3);
+            border: 1px solid #132863;
+        }
+        .btn-blue:active {
+            box-shadow: 0 0.5px 0 #0f2052, inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+
+        /* 按鍵上方印刷標籤 (第二功能 SHIFT) */
+        .shift-label {
+            font-size: 0.62rem;
+            color: #d4b46a; /* 經典香檳金黃印刷字 */
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.1;
+            margin-bottom: 2px;
+            letter-spacing: -0.2px;
+            white-space: nowrap;
+            height: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* SD 專屬白色括號框印刷樣式 (如圖片中 [x̄], [σn], [σn-1], [Σx²], [Σx], [n], [SAC]) */
+        .sd-bracket {
+            color: #e5e7eb;
+            position: relative;
+            padding: 0 3px;
+            font-weight: 600;
+        }
+        .sd-bracket::before, .sd-bracket::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            width: 3px;
+            height: 7px;
+            border-top: 1px solid #9ca3af;
+        }
+        .sd-bracket::before {
+            left: 0;
+            border-left: 1px solid #9ca3af;
+        }
+        .sd-bracket::after {
+            right: 0;
+            border-right: 1px solid #9ca3af;
+        }
+
+        /* M+ 鍵下方的 DATA / DEL 標示 */
+        .bottom-sd-label {
+            font-size: 0.58rem;
+            line-height: 1;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            font-weight: 700;
+        }
+
+        /* 自定義捲軸 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1d24;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row items-center justify-center p-4 gap-8">
+
+    <!-- 左側/上方：CASIO fx-82 SOLAR II 擬真計算機主體 -->
+    <div class="calc-shell w-full max-w-[335px] flex flex-col">
+        <div class="calc-faceplate p-3.5 flex flex-col gap-2.5">
+            
+            <!-- 頂部大面積太陽能電池板 -->
+            <div class="solar-panel w-full h-8 rounded-sm relative overflow-hidden" id="solarPanel" title="按住遮擋太陽能板試試看！">
+                <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent pointer-events-none"></div>
+            </div>
+
+            <!-- 品牌 CASIO 與型號 fx-82 SOLAR II -->
+            <div class="flex items-baseline justify-between px-0.5 -mt-0.5">
+                <span class="text-gray-100 font-black tracking-wider text-base leading-none" style="font-family: 'Arial Black', sans-serif;">CASIO</span>
+                <span class="text-gray-200 font-semibold text-xs tracking-wide">fx-82 <span class="font-normal">SOLAR</span> <span class="font-serif">II</span></span>
+            </div>
+
+            <!-- LCD 液晶顯示螢幕 -->
+            <div class="lcd-screen px-2.5 py-1.5 flex flex-col justify-between h-[62px] relative overflow-hidden">
+                <!-- 螢幕狀態指示列 (SHIFT, M, K, DEG/RAD/GRA, SCI, SD) -->
+                <div class="flex items-center justify-between text-[#141713]">
+                    <div class="flex items-center gap-2">
+                        <span id="ind-shift" class="lcd-indicator opacity-10">SHIFT</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span id="ind-m" class="lcd-indicator opacity-10">M</span>
+                        <span id="ind-k" class="lcd-indicator opacity-10">K</span>
+                        <span id="ind-deg" class="lcd-indicator opacity-100">DEG</span>
+                        <span id="ind-rad" class="lcd-indicator opacity-10">RAD</span>
+                        <span id="ind-gra" class="lcd-indicator opacity-10">GRA</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span id="ind-sci" class="lcd-indicator opacity-10">SCI</span>
+                        <span id="ind-sd" class="lcd-indicator opacity-10">SD</span>
+                        <span id="ind-e" class="lcd-indicator opacity-10 font-black">E</span>
+                    </div>
+                </div>
+
+                <!-- 主數字與科學記號顯示區 -->
+                <div class="flex items-baseline justify-end gap-0.5 mt-0.5 overflow-hidden">
+                    <div id="lcd-main" class="lcd-font text-[31px] leading-none font-bold tracking-tight text-right truncate">0.</div>
+                    <div id="lcd-exp" class="lcd-font text-sm leading-none font-bold w-6 text-right self-start mt-0.5"></div>
+                </div>
+            </div>
+
+            <!-- 上半部科學功能鍵區 (3排 x 6列 精準還原圖片配置) -->
+            <div class="grid grid-cols-6 gap-x-1.5 gap-y-1 mt-0.5">
+                <!-- 第 1 排 -->
+                <div class="flex flex-col">
+                    <div class="shift-label text-[#d4b46a]">SHIFT</div>
+                    <button class="calc-btn btn-sci" onclick="pressShift()"></button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">&nbsp;</div>
+                    <button class="calc-btn btn-sci text-[10px] font-bold tracking-tighter" onclick="pressSci('mode')">MODE</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">√</div>
+                    <button class="calc-btn btn-sci italic font-serif text-sm" onclick="pressSci('x2')">x<sup class="not-italic text-[9px]">2</sup></button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">10<sup>x</sup></div>
+                    <button class="calc-btn btn-sci" onclick="pressSci('log')">log</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">e<sup>x</sup></div>
+                    <button class="calc-btn btn-sci" onclick="pressSci('ln')">ln</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">&nbsp;</div>
+                    <button class="calc-btn btn-sci text-[11px] font-bold" onclick="pressAC()">ON</button>
+                </div>
+
+                <!-- 第 2 排 -->
+                <div class="flex flex-col">
+                    <div class="shift-label italic">d/c</div>
+                    <button class="calc-btn btn-sci italic font-serif text-xs" onclick="pressSci('frac')">a<sup class="not-italic text-[8px]">b</sup>/<sub class="not-italic text-[8px]">c</sub></button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">←</div>
+                    <button class="calc-btn btn-sci text-xs" onclick="pressSci('dms')">° , ,,</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">&nbsp;</div>
+                    <button class="calc-btn btn-sci" onclick="pressSci('hyp')">hyp</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">sin<sup>-1</sup></div>
+                    <button class="calc-btn btn-sci" onclick="pressSci('sin')">sin</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">cos<sup>-1</sup></div>
+                    <button class="calc-btn btn-sci" onclick="pressSci('cos')">cos</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">tan<sup>-1</sup></div>
+                    <button class="calc-btn btn-sci" onclick="pressSci('tan')">tan</button>
+                </div>
+
+                <!-- 第 3 排 -->
+                <div class="flex flex-col">
+                    <div class="shift-label"><sup>3</sup>√</div>
+                    <button class="calc-btn btn-sci text-xs" onclick="pressSci('sign')">+/−</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label italic">x<sup>3</sup></div>
+                    <button class="calc-btn btn-sci text-xs" onclick="pressSci('backspace')">▶</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">X↔Y</div>
+                    <button class="calc-btn btn-sci text-[11px]" onclick="pressSci('open_paren')">[(---</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">1/x</div>
+                    <button class="calc-btn btn-sci text-[11px]" onclick="pressSci('close_paren')">---)]</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label italic">x<sup>1/y</sup></div>
+                    <button class="calc-btn btn-sci italic font-serif text-sm" onclick="pressSci('xy')">x<sup class="not-italic text-[9px]">y</sup></button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">Min</div>
+                    <button class="calc-btn btn-sci text-[11px]" onclick="pressSci('mr')">MR</button>
+                </div>
+            </div>
+
+            <!-- 括號層級與分隔標示 -->
+            <div class="flex items-center justify-center gap-1.5 -my-1 px-8">
+                <div class="h-[1px] bg-gray-600 flex-1"></div>
+                <span class="text-[9px] text-gray-400 font-mono">6</span>
+                <div class="h-[1px] bg-gray-600 flex-1"></div>
+            </div>
+
+            <!-- 下半部數字、運算與 SD 統計主鍵區 (4排 x 5列 精準還原圖片配置) -->
+            <div class="grid grid-cols-5 gap-x-2 gap-y-1">
+                <!-- 第 1 排: 7, 8, 9, C(藍), AC(藍) -->
+                <div class="flex flex-col">
+                    <div class="shift-label"><span class="sd-bracket italic">x̄</span></div>
+                    <button class="calc-btn btn-main" onclick="pressDigit('7')">7</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label"><span class="sd-bracket italic">σn</span></div>
+                    <button class="calc-btn btn-main" onclick="pressDigit('8')">8</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label"><span class="sd-bracket italic">σn-1</span></div>
+                    <button class="calc-btn btn-main" onclick="pressDigit('9')">9</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label text-gray-200">X↔M</div>
+                    <button class="calc-btn btn-blue" onclick="pressC()">C</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label"><span class="sd-bracket">SAC</span></div>
+                    <button class="calc-btn btn-blue" onclick="pressAC()">AC</button>
+                </div>
+
+                <!-- 第 2 排: 4, 5, 6, ×, ÷ -->
+                <div class="flex flex-col">
+                    <div class="shift-label"><span class="sd-bracket italic">Σx<sup>2</sup></span></div>
+                    <button class="calc-btn btn-main" onclick="pressDigit('4')">4</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label"><span class="sd-bracket italic">Σx</span></div>
+                    <button class="calc-btn btn-main" onclick="pressDigit('5')">5</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label"><span class="sd-bracket italic">n</span></div>
+                    <button class="calc-btn btn-main" onclick="pressDigit('6')">6</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label text-gray-200">←ENG</div>
+                    <button class="calc-btn btn-main text-lg" onclick="pressOp('*')">×</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label text-gray-200">ENG</div>
+                    <button class="calc-btn btn-main text-lg" onclick="pressOp('/')">÷</button>
+                </div>
+
+                <!-- 第 3 排: 1, 2, 3, +, − -->
+                <div class="flex flex-col">
+                    <div class="shift-label">nPr</div>
+                    <button class="calc-btn btn-main" onclick="pressDigit('1')">1</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">nCr</div>
+                    <button class="calc-btn btn-main" onclick="pressDigit('2')">2</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label italic">x!</div>
+                    <button class="calc-btn btn-main" onclick="pressDigit('3')">3</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">R→P</div>
+                    <button class="calc-btn btn-main text-lg" onclick="pressOp('+')">+</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">P→R</div>
+                    <button class="calc-btn btn-main text-lg" onclick="pressOp('-')">−</button>
+                </div>
+
+                <!-- 第 4 排: 0, •, EXP, =, M+ (DATA / DEL) -->
+                <div class="flex flex-col">
+                    <div class="shift-label">RND</div>
+                    <button class="calc-btn btn-main" onclick="pressDigit('0')">0</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">RAN#</div>
+                    <button class="calc-btn btn-main text-lg" onclick="pressDot()">•</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">π</div>
+                    <button class="calc-btn btn-main text-xs font-bold" onclick="pressSci('exp')">EXP</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">%</div>
+                    <button class="calc-btn btn-main text-lg" onclick="pressEquals()">=</button>
+                </div>
+                <div class="flex flex-col">
+                    <div class="shift-label">M−</div>
+                    <button class="calc-btn btn-main text-sm font-bold" onclick="pressData()">M+</button>
+                    <div class="bottom-sd-label">
+                        <span class="text-gray-200">DATA</span>
+                        <span class="text-[#d4b46a]">DEL</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右側/下方：SD 統計即時監控與操作說明面板 -->
+    <div class="w-full max-w-[400px] bg-[#242730] border border-gray-700 rounded-2xl p-5 text-gray-200 shadow-2xl flex flex-col gap-4">
+        <div class="flex items-center justify-end border-b border-gray-700 pb-3">
+            <button id="quickSdToggle" onclick="toggleSdModeQuick()" class="w-full py-2 rounded-lg text-xs font-bold transition bg-blue-600 hover:bg-blue-500 text-white shadow">
+                切換至 SD 模式
+            </button>
+        </div>
+
+        <!-- 當前模式狀態提示 -->
+        <div id="modeStatusBanner" class="bg-gray-900/80 border border-gray-700 rounded-lg p-3 text-xs flex items-center justify-between">
+            <span>目前模式：<strong id="bannerModeText" class="text-amber-400">一般計算 (COMP)</strong></span>
+            <span class="text-gray-400">實機切換：<code class="bg-gray-800 px-1.5 py-0.5 rounded text-blue-300">MODE</code> + <code class="bg-gray-800 px-1.5 py-0.5 rounded text-blue-300">.</code></span>
+        </div>
+
+        <!-- 統計即時結果網格 (完全對應圖片數字鍵上方的白色括號標示) -->
+        <div class="grid grid-cols-2 gap-2.5 text-sm">
+            <div class="bg-gray-900/70 p-2.5 rounded-lg border border-gray-800">
+                <div class="text-[11px] text-gray-400 flex justify-between">
+                    <span>算術平均數 (x̄)</span>
+                    <span class="text-[#d4b46a] font-mono">SHIFT + 7</span>
+                </div>
+                <div id="stat-disp-mean" class="font-mono text-lg font-bold text-emerald-400 mt-0.5">-</div>
+            </div>
+            <div class="bg-gray-900/70 p-2.5 rounded-lg border border-gray-800">
+                <div class="text-[11px] text-gray-400 flex justify-between">
+                    <span>樣本數 (n)</span>
+                    <span class="text-[#d4b46a] font-mono">SHIFT + 6</span>
+                </div>
+                <div id="stat-disp-n" class="font-mono text-lg font-bold text-white mt-0.5">0</div>
+            </div>
+            <div class="bg-gray-900/70 p-2.5 rounded-lg border border-gray-800">
+                <div class="text-[11px] text-gray-400 flex justify-between">
+                    <span>母體標準差 (σn)</span>
+                    <span class="text-[#d4b46a] font-mono">SHIFT + 8</span>
+                </div>
+                <div id="stat-disp-sdn" class="font-mono text-lg font-bold text-amber-300 mt-0.5">-</div>
+            </div>
+            <div class="bg-gray-900/70 p-2.5 rounded-lg border border-gray-800">
+                <div class="text-[11px] text-gray-400 flex justify-between">
+                    <span>樣本標準差 (σn-1)</span>
+                    <span class="text-[#d4b46a] font-mono">SHIFT + 9</span>
+                </div>
+                <div id="stat-disp-sdn1" class="font-mono text-lg font-bold text-amber-300 mt-0.5">-</div>
+            </div>
+            <div class="bg-gray-900/70 p-2.5 rounded-lg border border-gray-800">
+                <div class="text-[11px] text-gray-400 flex justify-between">
+                    <span>平方總和 (Σx²)</span>
+                    <span class="text-[#d4b46a] font-mono">SHIFT + 4</span>
+                </div>
+                <div id="stat-disp-sumx2" class="font-mono text-base font-semibold text-gray-200 mt-0.5">0</div>
+            </div>
+            <div class="bg-gray-900/70 p-2.5 rounded-lg border border-gray-800">
+                <div class="text-[11px] text-gray-400 flex justify-between">
+                    <span>總和 (Σx)</span>
+                    <span class="text-[#d4b46a] font-mono">SHIFT + 5</span>
+                </div>
+                <div id="stat-disp-sumx" class="font-mono text-base font-semibold text-gray-200 mt-0.5">0</div>
+            </div>
+        </div>
+
+        <!-- 已輸入的資料列表 -->
+        <div class="flex flex-col gap-1.5">
+            <div class="flex justify-between items-center text-xs text-gray-400">
+                <span>已輸入數據序列 (Data List)：</span>
+                <button onclick="clearSdData()" class="text-blue-400 hover:text-blue-300 underline">清除統計 (SHIFT + AC)</button>
+            </div>
+            <div id="sdDataList" class="bg-gray-900/90 border border-gray-800 rounded-lg p-2.5 h-24 overflow-y-auto font-mono text-xs text-gray-300 flex flex-wrap gap-1.5 content-start">
+                <span class="text-gray-500 italic">尚未輸入數據...</span>
+            </div>
+        </div>
+
+        <!-- fx-82 SOLAR II 專屬操作指南 -->
+        <div class="bg-slate-800/50 rounded-lg p-3 text-xs text-gray-300 space-y-1.5 border border-slate-700/60">
+            <div class="font-bold text-blue-400">📖 fx-82 SOLAR II 統計操作對照表：</div>
+            <ol class="list-decimal list-inside space-y-1 text-gray-300 leading-relaxed">
+                <li><strong>進入 SD 模式</strong>：按 <span class="text-white font-semibold">MODE</span> 再按 <span class="text-white font-semibold">•</span> (螢幕右上角亮起 <span class="bg-gray-700 px-1 rounded">SD</span>)。</li>
+                <li><strong>清除舊統計 (SAC)</strong>：按 <span class="text-[#d4b46a] font-semibold">SHIFT</span> + <span class="text-blue-400 font-semibold">AC</span>。</li>
+                <li><strong>輸入 / 刪除數據</strong>：輸入數字後按 <span class="text-white font-semibold">M+ (DATA)</span>；若要刪除該筆數據，按 <span class="text-[#d4b46a] font-semibold">SHIFT</span> + <span class="text-white font-semibold">M+ (DEL)</span>。</li>
+                <li><strong>查看統計結果</strong>：按 <span class="text-[#d4b46a] font-semibold">SHIFT</span> 後，直接按數字鍵 <code class="text-white">7</code>(x̄)、<code class="text-white">8</code>(σn)、<code class="text-white">9</code>(σn-1)、<code class="text-white">4</code>(Σx²)、<code class="text-white">5</code>(Σx)、<code class="text-white">6</code>(n)。</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // CASIO fx-82 SOLAR II 核心狀態與邏輯引擎
+        // ==========================================
+        const state = {
+            display: '0',          // 當前主螢幕字串
+            expDisplay: '',        // 科學記號指數部分
+            enteringExp: false,    // 是否正在輸入 EXP 指數
+            currentVal: 0,         // 當前數值
+            prevVal: null,         // 前一個運算數值
+            operator: null,        // 當前運算子 (+, -, *, /, xy, xrooty, nPr, nCr)
+            parenStack: [],        // 括號堆疊 (最多支援 6 層，對應面板上的 6)
+            waitingForOperand: false, // 是否正在等待下一個數字輸入
+            shift: false,          // SHIFT 狀態
+            hyp: false,            // HYP 雙曲函數狀態
+            modeWaiting: false,    // 是否剛按下 MODE 鍵等待選擇模式
+            isSdMode: false,       // 是否處於 SD (標準差) 模式
+            angleUnit: 'DEG',      // 角度單位: DEG, RAD, GRA
+            memory: 0,             // 獨立記憶體 M
+            error: false,          // 錯誤狀態 (E)
+            
+            // SD 統計專用狀態
+            sdData: [],            // 儲存 { val: number, freq: number }
+            justPressedData: false // 剛按下 DATA 鍵
+        };
+
+        // 音效合成器 (模擬按鍵清脆觸感)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playKeyClick() {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(850, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(160, audioCtx.currentTime + 0.022);
+                
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.022);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.022);
+            } catch (e) {}
+        }
+
+        // 太陽能板互動彩蛋：按住遮擋太陽能板時 LCD 會變淡
+        const solarPanel = document.getElementById('solarPanel');
+        const lcdMain = document.getElementById('lcd-main');
+        const lcdExp = document.getElementById('lcd-exp');
+        
+        solarPanel.addEventListener('mousedown', () => {
+            lcdMain.style.opacity = '0.2';
+            lcdExp.style.opacity = '0.2';
+        });
+        window.addEventListener('mouseup', () => {
+            lcdMain.style.opacity = '1';
+            lcdExp.style.opacity = '1';
+        });
+        solarPanel.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            lcdMain.style.opacity = '0.2';
+            lcdExp.style.opacity = '0.2';
+        });
+        solarPanel.addEventListener('touchend', () => {
+            lcdMain.style.opacity = '1';
+            lcdExp.style.opacity = '1';
+        });
+
+        // ==========================================
+        // 螢幕渲染與格式控制 (模擬 10 位數經典 LCD)
+        // ==========================================
+        function updateScreen() {
+            // 更新狀態指示燈
+            document.getElementById('ind-shift').style.opacity = state.shift ? '1' : '0.1';
+            document.getElementById('ind-sd').style.opacity = state.isSdMode ? '1' : '0.1';
+            document.getElementById('ind-m').style.opacity = (state.memory !== 0) ? '1' : '0.1';
+            document.getElementById('ind-e').style.opacity = state.error ? '1' : '0.1';
+
+            document.getElementById('ind-deg').style.opacity = state.angleUnit === 'DEG' ? '1' : '0.1';
+            document.getElementById('ind-rad').style.opacity = state.angleUnit === 'RAD' ? '1' : '0.1';
+            document.getElementById('ind-gra').style.opacity = state.angleUnit === 'GRA' ? '1' : '0.1';
+
+            if (state.error) {
+                lcdMain.textContent = '-E-';
+                lcdExp.textContent = '';
+                return;
+            }
+
+            let disp = state.display;
+            if (!disp.includes('.') && !state.expDisplay) {
+                disp += '.';
+            }
+            lcdMain.textContent = disp;
+            lcdExp.textContent = state.expDisplay;
+
+            updateSdMonitor();
+        }
+
+        function formatNumber(num) {
+            if (!isFinite(num) || isNaN(num)) {
+                state.error = true;
+                return '-E-';
+            }
+            if (Math.abs(num) < 1e-12) num = 0;
+
+            state.expDisplay = '';
+            const absNum = Math.abs(num);
+
+            if (absNum >= 1e10 || (absNum > 0 && absNum < 1e-9)) {
+                const expStr = num.toExponential(7);
+                const parts = expStr.split('e');
+                let mantissa = parseFloat(parts[0]).toString();
+                if (!mantissa.includes('.')) mantissa += '.';
+                
+                let exp = parseInt(parts[1], 10);
+                let expSign = exp < 0 ? '-' : ' ';
+                let expAbs = Math.abs(exp).toString().padStart(2, '0');
+                state.expDisplay = `${expSign}${expAbs}`;
+                return mantissa;
+            }
+
+            let str = Number(num.toPrecision(10)).toString();
+            if (str.includes('e')) {
+                str = num.toFixed(9).replace(/\.?0+$/, '');
+            }
+            if (str.length > 11) {
+                str = str.slice(0, 11);
+            }
+            return str;
+        }
+
+        // ==========================================
+        // 按鍵事件處理 (完全符合 fx-82 SOLAR II 印刷)
+        // ==========================================
+        function pressShift() {
+            playKeyClick();
+            if (state.error) return;
+            state.shift = !state.shift;
+            state.modeWaiting = false;
+            updateScreen();
+        }
+
+        function pressAC() {
+            playKeyClick();
+            // SHIFT + AC -> SAC (清除全部統計資料)
+            if (state.shift) {
+                state.shift = false;
+                clearSdData();
+            }
+            state.display = '0';
+            state.expDisplay = '';
+            state.enteringExp = false;
+            state.currentVal = 0;
+            state.prevVal = null;
+            state.operator = null;
+            state.parenStack = [];
+            state.waitingForOperand = false;
+            state.shift = false;
+            state.hyp = false;
+            state.modeWaiting = false;
+            state.error = false;
+            state.justPressedData = false;
+            updateScreen();
+        }
+
+        function pressC() {
+            playKeyClick();
+            if (state.error) {
+                pressAC();
+                return;
+            }
+            // SHIFT + C -> X↔M (當前顯示數值與記憶體 M 互換)
+            if (state.shift) {
+                state.shift = false;
+                const val = getFullCurrentValue();
+                const temp = state.memory;
+                state.memory = val;
+                state.display = formatNumber(temp);
+                state.currentVal = temp;
+                state.waitingForOperand = true;
+                state.enteringExp = false;
+                updateScreen();
+                return;
+            }
+
+            state.display = '0';
+            state.expDisplay = '';
+            state.enteringExp = false;
+            state.currentVal = 0;
+            state.justPressedData = false;
+            updateScreen();
+        }
+
+        function pressDigit(digit) {
+            playKeyClick();
+            if (state.error) return;
+
+            // 處理 MODE 切換指令 (MODE 0: COMP, MODE 4: DEG, MODE 5: RAD, MODE 6: GRA)
+            if (state.modeWaiting) {
+                state.modeWaiting = false;
+                if (digit === '0') setSdMode(false);
+                else if (digit === '4') state.angleUnit = 'DEG';
+                else if (digit === '5') state.angleUnit = 'RAD';
+                else if (digit === '6') state.angleUnit = 'GRA';
+                updateScreen();
+                return;
+            }
+
+            // 處理 SHIFT + 數字鍵 (fx-82 SOLAR II 核心功能！)
+            if (state.shift) {
+                state.shift = false;
+                state.enteringExp = false;
+                const val = getFullCurrentValue();
+
+                // SD 模式專屬統計提取 (SHIFT + 4, 5, 6, 7, 8, 9)
+                if (state.isSdMode && ['4', '5', '6', '7', '8', '9'].includes(digit)) {
+                    const stats = calculateSdStats();
+                    let statRes = null;
+                    if (digit === '7') { // [x̄]
+                        if (stats.n === 0) state.error = true; else statRes = stats.mean;
+                    } else if (digit === '8') { // [σn]
+                        if (stats.n === 0) state.error = true; else statRes = stats.sdn;
+                    } else if (digit === '9') { // [σn-1]
+                        if (stats.n <= 1) state.error = true; else statRes = stats.sdn1;
+                    } else if (digit === '4') { // [Σx²]
+                        statRes = stats.sumX2;
+                    } else if (digit === '5') { // [Σx]
+                        statRes = stats.sumX;
+                    } else if (digit === '6') { // [n]
+                        statRes = stats.n;
+                    }
+
+                    if (!state.error && statRes !== null) {
+                        state.display = formatNumber(statRes);
+                        state.currentVal = statRes;
+                        state.waitingForOperand = true;
+                    }
+                    updateScreen();
+                    return;
+                }
+
+                // 排列組合與階乘與 RND (SHIFT + 0, 1, 2, 3)
+                if (digit === '0') { // RND (四捨五入至目前顯示位數)
+                    const rounded = Number(val.toPrecision(10));
+                    state.display = formatNumber(rounded);
+                    state.currentVal = rounded;
+                    state.waitingForOperand = true;
+                    updateScreen();
+                    return;
+                }
+                if (digit === '1') { // nPr
+                    state.prevVal = val;
+                    state.operator = 'nPr';
+                    state.waitingForOperand = true;
+                    updateScreen();
+                    return;
+                }
+                if (digit === '2') { // nCr
+                    state.prevVal = val;
+                    state.operator = 'nCr';
+                    state.waitingForOperand = true;
+                    updateScreen();
+                    return;
+                }
+                if (digit === '3') { // x!
+                    if (val < 0 || !Number.isInteger(val) || val > 69) {
+                        state.error = true;
+                    } else {
+                        const res = factorial(val);
+                        state.display = formatNumber(res);
+                        state.currentVal = res;
+                        state.waitingForOperand = true;
+                    }
+                    updateScreen();
+                    return;
+                }
+
+                updateScreen();
+                return;
+            }
+
+            // 處理科學記號 EXP 指數輸入 (例如按 1.5 EXP 3 -> 1.5^03)
+            if (state.enteringExp) {
+                const sign = state.expDisplay.startsWith('-') ? '-' : ' ';
+                const currentDigits = state.expDisplay.replace(/[^0-9]/g, '');
+                const newDigits = (currentDigits.slice(-1) + digit).padStart(2, '0');
+                state.expDisplay = sign + newDigits;
+                state.currentVal = getFullCurrentValue();
+                updateScreen();
+                return;
+            }
+
+            // 一般數字輸入
+            if (state.waitingForOperand || state.justPressedData) {
+                state.display = digit;
+                state.expDisplay = '';
+                state.waitingForOperand = false;
+                state.justPressedData = false;
+            } else {
+                const rawDigits = state.display.replace(/[^0-9]/g, '');
+                if (rawDigits.length >= 10) return;
+
+                if (state.display === '0') {
+                    state.display = digit;
+                } else if (state.display === '-0') {
+                    state.display = '-' + digit;
+                } else {
+                    state.display += digit;
+                }
+            }
+            state.currentVal = parseFloat(state.display);
+            updateScreen();
+        }
+
+        function pressDot() {
+            playKeyClick();
+            if (state.error) return;
+            state.enteringExp = false;
+
+            // 經典操作：MODE + . 進入 SD 模式！
+            if (state.modeWaiting) {
+                state.modeWaiting = false;
+                setSdMode(true);
+                updateScreen();
+                return;
+            }
+
+            // SHIFT + . -> RAN# (產生 0.000 ~ 0.999 亂數)
+            if (state.shift) {
+                state.shift = false;
+                const ran = Number(Math.random().toFixed(3));
+                state.display = formatNumber(ran);
+                state.currentVal = ran;
+                state.waitingForOperand = true;
+                updateScreen();
+                return;
+            }
+
+            if (state.waitingForOperand || state.justPressedData) {
+                state.display = '0.';
+                state.expDisplay = '';
+                state.waitingForOperand = false;
+                state.justPressedData = false;
+            } else if (!state.display.includes('.')) {
+                state.display += '.';
+            }
+            state.currentVal = parseFloat(state.display);
+            updateScreen();
+        }
+
+        // ==========================================
+        // 四則運算、工程記號 (ENG) 與座標轉換 (R→P / P→R)
+        // ==========================================
+        function pressOp(nextOp) {
+            playKeyClick();
+            if (state.error) return;
+            const isShift = state.shift;
+            state.shift = false;
+            state.modeWaiting = false;
+            state.enteringExp = false;
+
+            const inputValue = getFullCurrentValue();
+
+            // 處理 SHIFT + 四則運算鍵的專屬功能 (←ENG, ENG, R→P, P→R)
+            if (isShift) {
+                if (nextOp === '*' || nextOp === '/') {
+                    // ENG (÷) 往右進位 10^3；←ENG (×) 往左退位 10^-3
+                    if (inputValue === 0) return;
+                    const direction = (nextOp === '/') ? 1 : -1;
+                    let currentExp = 0;
+                    if (state.expDisplay) {
+                        currentExp = parseInt(state.expDisplay.trim(), 10);
+                    } else {
+                        currentExp = Math.floor(Math.log10(Math.abs(inputValue)) / 3) * 3;
+                    }
+                    const targetExp = currentExp + (direction * 3);
+                    if (Math.abs(targetExp) <= 99) {
+                        const mantissa = inputValue / Math.pow(10, targetExp);
+                        let mStr = Number(mantissa.toPrecision(10)).toString();
+                        if (!mStr.includes('.')) mStr += '.';
+                        state.display = mStr;
+                        const sign = targetExp < 0 ? '-' : ' ';
+                        state.expDisplay = sign + Math.abs(targetExp).toString().padStart(2, '0');
+                        state.waitingForOperand = true;
+                    }
+                    updateScreen();
+                    return;
+                }
+                if (nextOp === '+') { // R→P (直角座標 x,y 轉 極座標 r,θ)
+                    state.prevVal = inputValue;
+                    state.operator = 'R->P';
+                    state.waitingForOperand = true;
+                    updateScreen();
+                    return;
+                }
+                if (nextOp === '-') { // P→R (極座標 r,θ 轉 直角座標 x,y)
+                    state.prevVal = inputValue;
+                    state.operator = 'P->R';
+                    state.waitingForOperand = true;
+                    updateScreen();
+                    return;
+                }
+            }
+
+            if (state.prevVal === null) {
+                state.prevVal = inputValue;
+            } else if (state.operator && !state.waitingForOperand) {
+                const result = performCalculation(state.prevVal, inputValue, state.operator);
+                state.prevVal = result;
+                state.display = formatNumber(result);
+            }
+
+            state.waitingForOperand = true;
+            state.operator = nextOp;
+            updateScreen();
+        }
+
+        function pressEquals() {
+            playKeyClick();
+            if (state.error) return;
+            const isShift = state.shift;
+            state.shift = false;
+            state.modeWaiting = false;
+            state.enteringExp = false;
+
+            // 先結算所有未關閉的括號層級
+            while (state.parenStack.length > 0) {
+                const inputValue = getFullCurrentValue();
+                const currRes = (state.operator && state.prevVal !== null)
+                    ? performCalculation(state.prevVal, inputValue, state.operator)
+                    : inputValue;
+                const saved = state.parenStack.pop();
+                state.prevVal = saved.prevVal;
+                state.operator = saved.operator;
+                state.display = formatNumber(currRes);
+            }
+
+            // SHIFT + = -> % (百分比計算)
+            if (isShift) {
+                const val = getFullCurrentValue();
+                let res = val / 100;
+                if (state.prevVal !== null && state.operator) {
+                    res = (state.prevVal * val) / 100;
+                }
+                state.display = formatNumber(res);
+                state.currentVal = res;
+                state.prevVal = null;
+                state.operator = null;
+                state.waitingForOperand = true;
+                updateScreen();
+                return;
+            }
+
+            if (state.operator && state.prevVal !== null) {
+                const inputValue = getFullCurrentValue();
+                const result = performCalculation(state.prevVal, inputValue, state.operator);
+                state.display = formatNumber(result);
+                state.currentVal = result;
+                state.prevVal = null;
+                state.operator = null;
+                state.waitingForOperand = true;
+                updateScreen();
+            }
+        }
+
+        function factorial(n) {
+            let res = 1;
+            for (let i = 2; i <= n; i++) res *= i;
+            return res;
+        }
+
+        function getFullCurrentValue() {
+            if (state.expDisplay) {
+                const exp = parseInt(state.expDisplay.trim(), 10);
+                return parseFloat(state.display) * Math.pow(10, exp);
+            }
+            return parseFloat(state.display);
+        }
+
+        function performCalculation(a, b, op) {
+            const toRad = (v) => {
+                if (state.angleUnit === 'DEG') return v * Math.PI / 180;
+                if (state.angleUnit === 'GRA') return v * Math.PI / 200;
+                return v;
+            };
+            const fromRad = (r) => {
+                if (state.angleUnit === 'DEG') return r * 180 / Math.PI;
+                if (state.angleUnit === 'GRA') return r * 200 / Math.PI;
+                return r;
+            };
+
+            switch (op) {
+                case '+': return a + b;
+                case '-': return a - b;
+                case '*': return a * b;
+                case '/': 
+                    if (b === 0) { state.error = true; return NaN; }
+                    return a / b;
+                case 'xy': return Math.pow(a, b);
+                case 'xrooty': 
+                    if (b === 0) { state.error = true; return NaN; }
+                    return Math.pow(a, 1 / b);
+                case 'R->P': {
+                    // 回傳 r = sqrt(x² + y²)，並將角度 θ 存入記憶體 M（與實機 X↔Y 概念相通）
+                    const r = Math.hypot(a, b);
+                    const theta = fromRad(Math.atan2(b, a));
+                    state.memory = theta;
+                    return r;
+                }
+                case 'P->R': {
+                    // 回傳 x = r * cos(θ)，並將 y = r * sin(θ) 存入記憶體 M
+                    const rad = toRad(b);
+                    const x = a * Math.cos(rad);
+                    const y = a * Math.sin(rad);
+                    state.memory = y;
+                    return x;
+                }
+                case 'nPr':
+                    if (a < 0 || b < 0 || !Number.isInteger(a) || !Number.isInteger(b) || a < b) {
+                        state.error = true; return NaN;
+                    }
+                    return factorial(a) / factorial(a - b);
+                case 'nCr':
+                    if (a < 0 || b < 0 || !Number.isInteger(a) || !Number.isInteger(b) || a < b) {
+                        state.error = true; return NaN;
+                    }
+                    return factorial(a) / (factorial(b) * factorial(a - b));
+                default: return b;
+            }
+        }
+
+        // ==========================================
+        // SD (標準差) 統計核心邏輯
+        // ==========================================
+        function setSdMode(active) {
+            state.isSdMode = active;
+            const btn = document.getElementById('quickSdToggle');
+            const bannerText = document.getElementById('bannerModeText');
+            if (active) {
+                btn.textContent = '切換回 COMP 模式';
+                btn.classList.replace('bg-blue-600', 'bg-amber-600');
+                btn.classList.replace('hover:bg-blue-500', 'hover:bg-amber-500');
+                bannerText.textContent = '標準差統計 (SD)';
+                bannerText.className = 'text-blue-400 font-bold';
+            } else {
+                btn.textContent = '切換至 SD 模式';
+                btn.classList.replace('bg-amber-600', 'bg-blue-600');
+                btn.classList.replace('hover:bg-amber-500', 'hover:bg-blue-500');
+                bannerText.textContent = '一般計算 (COMP)';
+                bannerText.className = 'text-amber-400 font-bold';
+            }
+        }
+
+        function toggleSdModeQuick() {
+            playKeyClick();
+            setSdMode(!state.isSdMode);
+            updateScreen();
+        }
+
+        // M+ (DATA / DEL / M-) 按鍵處理
+        function pressData() {
+            playKeyClick();
+            if (state.error) return;
+
+            const val = getFullCurrentValue();
+            const isShift = state.shift;
+            state.shift = false;
+
+            // 一般 COMP 模式：M+ 與 SHIFT+M+ (M-)
+            if (!state.isSdMode) {
+                if (isShift) {
+                    state.memory -= val;
+                } else {
+                    state.memory += val;
+                }
+                state.waitingForOperand = true;
+                updateScreen();
+                return;
+            }
+
+            // SD 模式：DATA 與 SHIFT+M+ (DEL)
+            if (isShift) {
+                // DEL：刪除最近一筆相符的數據
+                for (let i = state.sdData.length - 1; i >= 0; i--) {
+                    if (Math.abs(state.sdData[i].val - val) < 1e-10) {
+                        state.sdData.splice(i, 1);
+                        break;
+                    }
+                }
+                state.display = formatNumber(val);
+                state.justPressedData = true;
+                state.waitingForOperand = true;
+                updateScreen();
+                return;
+            }
+
+            // 正常輸入 DATA
+            state.sdData.push({ val: val, freq: 1 });
+            state.display = formatNumber(val);
+            state.justPressedData = true;
+            state.waitingForOperand = true;
+            updateScreen();
+        }
+
+        function clearSdData() {
+            state.sdData = [];
+            updateSdMonitor();
+        }
+
+        function calculateSdStats() {
+            let n = 0;
+            let sumX = 0;
+            let sumX2 = 0;
+
+            for (const item of state.sdData) {
+                n += item.freq;
+                sumX += item.val * item.freq;
+                sumX2 += (item.val * item.val) * item.freq;
+            }
+
+            if (n === 0) {
+                return { n: 0, sumX: 0, sumX2: 0, mean: null, sdn: null, sdn1: null };
+            }
+
+            const mean = sumX / n;
+            const variancePop = Math.max(0, (sumX2 / n) - (mean * mean));
+            const sdn = Math.sqrt(variancePop);
+            const sdn1 = n > 1 ? Math.sqrt((n / (n - 1)) * variancePop) : null;
+
+            return { n, sumX, sumX2, mean, sdn, sdn1 };
+        }
+
+        function updateSdMonitor() {
+            const stats = calculateSdStats();
+            document.getElementById('stat-disp-n').textContent = stats.n;
+            document.getElementById('stat-disp-sumx').textContent = Number(stats.sumX.toPrecision(8));
+            document.getElementById('stat-disp-sumx2').textContent = Number(stats.sumX2.toPrecision(8));
+            document.getElementById('stat-disp-mean').textContent = stats.mean !== null ? Number(stats.mean.toPrecision(8)) : '-';
+            document.getElementById('stat-disp-sdn').textContent = stats.sdn !== null ? Number(stats.sdn.toPrecision(8)) : '-';
+            document.getElementById('stat-disp-sdn1').textContent = stats.sdn1 !== null ? Number(stats.sdn1.toPrecision(8)) : '-';
+
+            const listEl = document.getElementById('sdDataList');
+            if (state.sdData.length === 0) {
+                listEl.innerHTML = '<span class="text-gray-500 italic">尚未輸入數據...</span>';
+            } else {
+                listEl.innerHTML = state.sdData.map((item, idx) =>
+                    `<span class="bg-gray-800 border border-gray-700 px-2 py-0.5 rounded text-blue-300">#${idx + 1}: <strong class="text-white">${item.val}</strong></span>`
+                ).join('');
+            }
+        }
+
+        // ==========================================
+        // 上半部科學功能按鍵處理
+        // ==========================================
+        function pressSci(fn) {
+            playKeyClick();
+            if (state.error) return;
+
+            const isShift = state.shift;
+            state.shift = false;
+            const val = getFullCurrentValue();
+            let res = null;
+
+            switch (fn) {
+                case 'mode':
+                    state.modeWaiting = !state.modeWaiting;
+                    updateScreen();
+                    return;
+
+                case 'hyp':
+                    state.hyp = !state.hyp;
+                    updateScreen();
+                    return;
+
+                case 'x2': // x² 或 SHIFT -> √
+                    state.enteringExp = false;
+                    if (isShift) {
+                        if (val < 0) state.error = true;
+                        else res = Math.sqrt(val);
+                    } else {
+                        res = val * val;
+                    }
+                    break;
+
+                case 'log': // log 或 SHIFT -> 10^x
+                    state.enteringExp = false;
+                    if (isShift) {
+                        res = Math.pow(10, val);
+                    } else {
+                        if (val <= 0) state.error = true;
+                        else res = Math.log10(val);
+                    }
+                    break;
+
+                case 'ln': // ln 或 SHIFT -> e^x
+                    state.enteringExp = false;
+                    if (isShift) {
+                        res = Math.exp(val);
+                    } else {
+                        if (val <= 0) state.error = true;
+                        else res = Math.log(val);
+                    }
+                    break;
+
+                case 'sin':
+                case 'cos':
+                case 'tan':
+                    state.enteringExp = false;
+                    res = calculateTrig(fn, val, isShift, state.hyp);
+                    state.hyp = false;
+                    break;
+
+                case 'sign': // +/- 或 SHIFT -> ³√ (立方根)，若正在輸入 EXP 則切換指數正負號
+                    if (isShift) {
+                        state.enteringExp = false;
+                        res = Math.cbrt(val);
+                    } else if (state.enteringExp && state.expDisplay) {
+                        state.expDisplay = state.expDisplay.startsWith('-')
+                            ? ' ' + state.expDisplay.slice(1)
+                            : '-' + state.expDisplay.slice(1);
+                        state.currentVal = getFullCurrentValue();
+                        updateScreen();
+                        return;
+                    } else {
+                        if (state.display !== '0' && state.display !== '0.') {
+                            state.display = state.display.startsWith('-') 
+                                ? state.display.slice(1) 
+                                : '-' + state.display;
+                            state.currentVal = parseFloat(state.display);
+                        }
+                        updateScreen();
+                        return;
+                    }
+                    break;
+
+                case 'backspace': // ▶ (退位刪除最後一碼) 或 SHIFT -> x³
+                    state.enteringExp = false;
+                    if (isShift) {
+                        res = Math.pow(val, 3);
+                    } else {
+                        if (!state.waitingForOperand && state.display.length > 1) {
+                            state.display = state.display.slice(0, -1);
+                            if (state.display === '-') state.display = '0';
+                        } else {
+                            state.display = '0';
+                        }
+                        state.currentVal = parseFloat(state.display);
+                        updateScreen();
+                        return;
+                    }
+                    break;
+
+                case 'open_paren': // [(--- (支援最多 6 層括號) 或 SHIFT -> X↔Y
+                    state.enteringExp = false;
+                    if (isShift) {
+                        if (state.prevVal !== null) {
+                            const temp = state.prevVal;
+                            state.prevVal = val;
+                            res = temp;
+                        }
+                    } else {
+                        if (state.parenStack.length >= 6) {
+                            state.error = true;
+                        } else {
+                            state.parenStack.push({
+                                prevVal: state.prevVal,
+                                operator: state.operator
+                            });
+                            state.prevVal = null;
+                            state.operator = null;
+                            state.waitingForOperand = true;
+                        }
+                        updateScreen();
+                        return;
+                    }
+                    break;
+
+                case 'close_paren': // ---)] (結算當前括號層級) 或 SHIFT -> 1/x
+                    state.enteringExp = false;
+                    if (isShift) {
+                        if (val === 0) state.error = true;
+                        else res = 1 / val;
+                    } else {
+                        if (state.parenStack.length > 0) {
+                            const innerRes = (state.operator && state.prevVal !== null)
+                                ? performCalculation(state.prevVal, val, state.operator)
+                                : val;
+                            const saved = state.parenStack.pop();
+                            state.prevVal = saved.prevVal;
+                            state.operator = saved.operator;
+                            state.display = formatNumber(innerRes);
+                            state.currentVal = innerRes;
+                            state.waitingForOperand = false;
+                        }
+                        updateScreen();
+                        return;
+                    }
+                    break;
+
+                case 'xy': // x^y 或 SHIFT -> x^(1/y)
+                    state.enteringExp = false;
+                    state.prevVal = val;
+                    state.operator = isShift ? 'xrooty' : 'xy';
+                    state.waitingForOperand = true;
+                    updateScreen();
+                    return;
+
+                case 'mr': // MR 或 SHIFT -> Min
+                    state.enteringExp = false;
+                    if (isShift) {
+                        state.memory = val;
+                        state.waitingForOperand = true;
+                        updateScreen();
+                        return;
+                    } else {
+                        res = state.memory;
+                    }
+                    break;
+
+                case 'exp': // EXP 或 SHIFT -> π
+                    if (isShift) {
+                        state.enteringExp = false;
+                        res = Math.PI;
+                    } else {
+                        if (state.waitingForOperand) {
+                            state.display = '1';
+                            state.waitingForOperand = false;
+                        }
+                        if (!state.expDisplay) {
+                            state.expDisplay = ' 00';
+                        }
+                        state.enteringExp = true;
+                        updateScreen();
+                        return;
+                    }
+                    break;
+
+                case 'dms': // ° , ,, 度分秒轉換
+                    state.enteringExp = false;
+                    const deg = Math.trunc(val);
+                    const minFloat = Math.abs(val - deg) * 60;
+                    const min = Math.trunc(minFloat);
+                    const sec = ((minFloat - min) * 60).toFixed(1);
+                    state.display = `${deg}°${min}'${sec}"`;
+                    state.waitingForOperand = true;
+                    updateScreen();
+                    return;
+
+                case 'frac': // a b/c 分數轉換顯示
+                    state.enteringExp = false;
+                    const tol = 1.0E-6;
+                    let h1 = 1, h2 = 0, k1 = 0, k2 = 1;
+                    let b = val;
+                    do {
+                        let a = Math.floor(b);
+                        let aux = h1; h1 = a * h1 + h2; h2 = aux;
+                        aux = k1; k1 = a * k1 + k2; k2 = aux;
+                        b = 1 / (b - a);
+                    } while (Math.abs(val - h1 / k1) > Math.abs(val) * tol && k1 < 1000);
+                    state.display = k1 === 1 ? `${h1}` : `${h1}┘${k1}`;
+                    state.waitingForOperand = true;
+                    updateScreen();
+                    return;
+            }
+
+            if (!state.error && res !== null) {
+                state.display = formatNumber(res);
+                state.currentVal = res;
+                state.waitingForOperand = true;
+            }
+            updateScreen();
+        }
+
+        function calculateTrig(fn, val, isShift, isHyp) {
+            if (isHyp) {
+                if (!isShift) {
+                    if (fn === 'sin') return Math.sinh(val);
+                    if (fn === 'cos') return Math.cosh(val);
+                    if (fn === 'tan') return Math.tanh(val);
+                } else {
+                    if (fn === 'sin') return Math.asinh(val);
+                    if (fn === 'cos') {
+                        if (val < 1) { state.error = true; return NaN; }
+                        return Math.acosh(val);
+                    }
+                    if (fn === 'tan') {
+                        if (val <= -1 || val >= 1) { state.error = true; return NaN; }
+                        return Math.atanh(val);
+                    }
+                }
+            }
+
+            const toRad = (v) => {
+                if (state.angleUnit === 'DEG') return v * Math.PI / 180;
+                if (state.angleUnit === 'GRA') return v * Math.PI / 200;
+                return v;
+            };
+            const fromRad = (r) => {
+                if (state.angleUnit === 'DEG') return r * 180 / Math.PI;
+                if (state.angleUnit === 'GRA') return r * 200 / Math.PI;
+                return r;
+            };
+
+            if (!isShift) {
+                const rad = toRad(val);
+                if (fn === 'sin') return Math.sin(rad);
+                if (fn === 'cos') return Math.cos(rad);
+                if (fn === 'tan') {
+                    if (state.angleUnit === 'DEG' && Math.abs(val % 180) === 90) {
+                        state.error = true; return NaN;
+                    }
+                    return Math.tan(rad);
+                }
+            } else {
+                if ((fn === 'sin' || fn === 'cos') && (val < -1 || val > 1)) {
+                    state.error = true; return NaN;
+                }
+                if (fn === 'sin') return fromRad(Math.asin(val));
+                if (fn === 'cos') return fromRad(Math.acos(val));
+                if (fn === 'tan') return fromRad(Math.atan(val));
+            }
+            return val;
+        }
+
+        // 支援實體鍵盤輸入
+        window.addEventListener('keydown', (e) => {
+            const key = e.key;
+            if (key >= '0' && key <= '9') pressDigit(key);
+            else if (key === '.') pressDot();
+            else if (key === '+') pressOp('+');
+            else if (key === '-') pressOp('-');
+            else if (key === '*') pressOp('*');
+            else if (key === '/') { e.preventDefault(); pressOp('/'); }
+            else if (key === 'Enter' || key === '=') { e.preventDefault(); pressEquals(); }
+            else if (key === 'Backspace') pressSci('backspace');
+            else if (key === 'Escape') pressAC();
+        });
+
+        // 初始化畫面
+        updateScreen();
+    </script>
+</body>
+</html>
